@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tareas del día</title>
+<meta name="description" content="Tablero diario de tareas por urgencia e importancia.">
+<meta name="theme-color" content="#c93a22">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header>
+  <div class="fecha">
+    <h1 id="titulo"></h1>
+    <p id="resumen" aria-live="polite"></p>
+  </div>
+  <nav aria-label="Cambiar de día">
+    <button id="anterior" aria-label="Día anterior">‹</button>
+    <button id="hoy">Hoy</button>
+    <button id="siguiente" aria-label="Día siguiente">›</button>
+  </nav>
+  <button id="nueva" class="principal">Nueva tarea</button>
+</header>
+<p id="aviso" class="aviso" role="alert" hidden></p>
+<main id="tablero"></main>
+<footer>
+  <p>Las tareas se guardan solo en este navegador.</p>
+  <button id="exportar">Guardar una copia</button>
+  <button id="importar">Abrir una copia</button>
+  <input id="archivo" type="file" accept="application/json,.json" hidden>
+</footer>
+
+<dialog id="dialogo" aria-labelledby="dialogo-titulo">
+  <form id="formulario" method="dialog">
+    <h2 id="dialogo-titulo"></h2>
+    <label for="texto">Tarea</label>
+    <input id="texto" maxlength="200" required autocomplete="off">
+    <fieldset>
+      <legend>Categoría</legend>
+      <div id="opciones"></div>
+    </fieldset>
+    <label for="dia">Día</label>
+    <input id="dia" type="date" required>
+    <div class="acciones">
+      <button type="button" id="eliminar">Eliminar</button>
+      <button type="button" id="cancelar">Cancelar</button>
+      <button type="submit" class="principal">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="mensaje" role="status" hidden><span></span><button>Deshacer</button></div>
+<noscript>Este tablero necesita JavaScript para funcionar.</noscript>
+<script src="vendor/Sortable.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
