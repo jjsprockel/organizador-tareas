@@ -24,8 +24,16 @@
 </header>
 <p id="aviso" class="aviso" role="alert" hidden></p>
 <main id="tablero"></main>
+<section id="pagos" aria-labelledby="pagos-titulo">
+  <div>
+    <h2 id="pagos-titulo">Fechas de pago</h2>
+    <button id="nuevo-pago">Agregar pago</button>
+  </div>
+  <p id="pagos-vacio">Agrega tus pagos mensuales, o cárgalos desde un archivo con "Abrir una copia".</p>
+  <ul id="lista-pagos"></ul>
+</section>
 <footer>
-  <p>Las tareas se guardan solo en este navegador.</p>
+  <p>Las tareas y los pagos se guardan solo en este navegador.</p>
   <button id="exportar">Guardar una copia</button>
   <button id="importar">Abrir una copia</button>
   <input id="archivo" type="file" accept="application/json,.json" hidden>
@@ -35,16 +43,37 @@
   <form id="formulario" method="dialog">
     <h2 id="dialogo-titulo"></h2>
     <label for="texto">Tarea</label>
-    <input id="texto" maxlength="200" required autocomplete="off">
+    <input id="texto" class="campo" maxlength="200" required autocomplete="off">
     <fieldset>
       <legend>Categoría</legend>
       <div id="opciones"></div>
     </fieldset>
-    <label for="dia">Día</label>
-    <input id="dia" type="date" required>
+    <div class="fechas">
+      <div><label for="dia">Día</label><input id="dia" class="campo" type="date" required></div>
+      <div><label for="fin">Finaliza (opcional)</label><input id="fin" class="campo" type="date"></div>
+    </div>
+    <label class="repetir"><input id="diaria" type="checkbox"> Repetir todos los días</label>
+    <p id="ayuda-fechas"></p>
     <div class="acciones">
       <button type="button" id="eliminar">Eliminar</button>
       <button type="button" id="cancelar">Cancelar</button>
+      <button type="submit" class="principal">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dialogo-pago" aria-labelledby="dialogo-pago-titulo">
+  <form id="formulario-pago" method="dialog">
+    <h2 id="dialogo-pago-titulo"></h2>
+    <label for="pago-nombre">Pago</label>
+    <input id="pago-nombre" class="campo" maxlength="120" required autocomplete="off">
+    <label for="pago-nota">Nota (opcional)</label>
+    <input id="pago-nota" class="campo" maxlength="120" autocomplete="off">
+    <label for="pago-dia">Día de cada mes</label>
+    <input id="pago-dia" class="campo" type="number" inputmode="numeric" min="1" max="31" step="1" required>
+    <div class="acciones">
+      <button type="button" id="eliminar-pago">Eliminar</button>
+      <button type="button" id="cancelar-pago">Cancelar</button>
       <button type="submit" class="principal">Guardar</button>
     </div>
   </form>
