@@ -4,7 +4,7 @@ Tablero diario que reparte las tareas en tarjetas según su urgencia e importanc
 
 - Arrastra una tarjeta entre las cuatro categorías, o a **Hechas** y de vuelta. En el celular, mantenla presionada un momento antes de moverla.
 - Toca una tarjeta para cambiar su texto, categoría o día, o para eliminarla.
-- Usa las flechas para planear los días siguientes o ver lo que terminaste antes.
+- La semana aparece arriba: toca un día para verlo, usa ‹ y › para cambiar de semana, o elige cualquier fecha en el calendario. Los puntos de color indican en qué categorías hay tareas, **$** que vence un pago y **✓** que ese día terminaste algo.
 - Lo que no termines pasa solo al día siguiente, con la fecha desde la que está pendiente.
 - Cada tarea puede tener una fecha de finalización: la tarjeta la muestra y avisa cuando llega o se vence.
 - Con **Repetir todos los días**, la tarea vuelve a aparecer por hacer cada día aunque la hayas hecho el anterior, hasta su fecha de finalización si tiene una.

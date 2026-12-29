@@ -131,6 +131,7 @@ function reabrir(t) {
 
 // --- Pantalla ---
 const pendientesDe = d => tareas.filter(t => pendienteEn(t, d));
+const pagosDe = d => pagos.filter(p => d >= p.proximo && pagoDelMes(d, p.dia) === d);
 const hechasDe = d => tareas.filter(t => hechaEn(t, d));
 
 function crear(etiqueta, clase, texto) {
@@ -196,7 +197,11 @@ function pintar() {
   const cuantasHechas = `${hechas.length} ${hechas.length === 1 ? 'hecha' : 'hechas'}`;
   $('resumen').textContent = pasado ? `${cuantasHechas}. Lo que quedó pendiente está en hoy.`
     : vista === h ? `${pendientes.length} por hacer, ${cuantasHechas}` : `${pendientes.length} por hacer`;
+  const delDia = pasado ? [] : pagosDe(vista);
+  if (delDia.length) $('resumen').textContent += `. ${delDia.length === 1 ? 'Pago' : 'Pagos'} de este día: ${delDia.map(p => p.nombre).join(', ')}`;
   $('hoy').toggleAttribute('aria-current', vista === h);
+  $('ir').value = vista;
+  pintarSemana();
 
   pintarPagos();
   zonas.forEach(z => z.destroy());
@@ -220,6 +225,30 @@ function pintar() {
     ghostClass: 'hueco', fallbackClass: 'arrastrada',
     onStart: () => { arrastrando = true; },
     onEnd: soltar,
+  }));
+}
+function pintarSemana() {
+  const h = hoy();
+  const lunes = sumarDias(vista, -((aFecha(vista).getDay() + 6) % 7));
+  $('semana').replaceChildren(...Array.from({ length: 7 }, (_, i) => {
+    const d = sumarDias(lunes, i);
+    const pendientes = d < h ? [] : pendientesDe(d);
+    const hechas = hechasDe(d).length;
+    const cuantosPagos = d < h ? 0 : pagosDe(d).length;
+    const b = crear('button', d === h ? 'es-hoy' : '');
+    b.type = 'button';
+    b.dataset.dia = d;
+    if (d === vista) b.setAttribute('aria-current', 'date');
+    b.setAttribute('aria-label', [(d === h ? 'Hoy, ' : '') + fechaLarga(d), d >= h && `${pendientes.length} por hacer`,
+      hechas && `${hechas} ${hechas === 1 ? 'hecha' : 'hechas'}`, cuantosPagos && `${cuantosPagos} ${cuantosPagos === 1 ? 'pago' : 'pagos'}`].filter(Boolean).join(', '));
+    // Un punto por cada categoría con tareas, $ si hay pagos y ✓ si ese día pasado tuvo tareas hechas.
+    const marcas = crear('i');
+    marcas.append(...CATEGORIAS.filter(c => pendientes.some(t => t.categoria === c.id)).map(c => crear('u', 'q' + c.id)));
+    if (cuantosPagos) marcas.append('$');
+    if (d < h && hechas) marcas.append('✓');
+    b.append(crear('span', '', d === h ? 'hoy' : aFecha(d).toLocaleDateString('es', { weekday: 'short' })), crear('b', '', String(aFecha(d).getDate())), marcas);
+    b.onclick = () => irConFoco(d);
+    return b;
   }));
 }
 function pintarPagos() {
@@ -356,9 +385,19 @@ $('nuevo-pago').onclick = () => abrirPago(null);
 
 // --- Días ---
 const irA = d => { vista = d; pintar(); };
-$('anterior').onclick = () => irA(sumarDias(vista, -1));
-$('siguiente').onclick = () => irA(sumarDias(vista, 1));
+$('anterior').onclick = () => irA(sumarDias(vista, -7));
+$('siguiente').onclick = () => irA(sumarDias(vista, 7));
 $('hoy').onclick = () => irA(hoy());
+// La semana se vuelve a dibujar, así que el foco se pasa al día elegido.
+const irConFoco = d => { irA(d); $('semana').querySelector('[aria-current]').focus(); };
+$('semana').onkeydown = e => {
+  const paso = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!paso) return;
+  e.preventDefault();
+  irConFoco(sumarDias(vista, paso));
+};
+$('ir').onclick = e => { try { e.target.showPicker(); } catch {} };
+$('ir').onchange = e => { if (e.target.value && e.target.checkValidity()) irA(e.target.value); };
 function revisarDia() {
   if (arrastrando || hoy() === diaActual) return;
   if (vista === diaActual) vista = hoy();
