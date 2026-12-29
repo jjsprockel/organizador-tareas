@@ -8,7 +8,7 @@ Tablero diario que reparte las tareas en tarjetas según su urgencia e importanc
 - Lo que no termines pasa solo al día siguiente, con la fecha desde la que está pendiente.
 - Cada tarea puede tener una fecha de finalización: la tarjeta la muestra y avisa cuando llega o se vence.
 - Con **Repetir todos los días**, la tarea vuelve a aparecer por hacer cada día aunque la hayas hecho el anterior, hasta su fecha de finalización si tiene una.
-- **Fechas de pago**, debajo del tablero, muestra tus pagos mensuales del más próximo al más lejano. Al marcar uno como pagado pasa al mes siguiente; si no lo marcas, queda como vencido.
+- **Fechas de pago**, debajo del tablero, muestra tus pagos mensuales del más próximo al más lejano. Al marcar uno como pagado pasa al mes siguiente; si no lo marcas, queda como vencido. La lista inicial está en `PAGOS_BASE`, en `app.js`; lo que edites o elimines en el tablero se guarda solo en tu navegador.
 
 ## Dónde quedan los datos
 

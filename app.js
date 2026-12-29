@@ -7,6 +7,20 @@ const CATEGORIAS = [
   { id: 3, nombre: 'Urgente, no importante', consejo: 'Resuélvelo rápido o delégalo' },
   { id: 4, nombre: 'Ni urgente ni importante', consejo: 'Solo si sobra tiempo' },
 ];
+// Pagos que trae el tablero la primera vez que se abre en un navegador.
+// Después mandan los cambios de cada quien: editar esta lista no toca lo ya guardado.
+const PAGOS_BASE = [
+  { nombre: 'Itaú Tarjeta Crédito Master Card', dia: 1 },
+  { nombre: 'Colsanitas Prepagada', dia: 5 },
+  { nombre: 'Pago Liceo Boston', dia: 10 },
+  { nombre: 'Administración Samanes', dia: 10 },
+  { nombre: 'Pago agua Samanes', nota: 'Código ingeaguas', dia: 10 },
+  { nombre: 'Pago Colegio Abraham Lincoln', dia: 13 },
+  { nombre: 'Administración Mirador Club', dia: 15 },
+  { nombre: 'Itaú Tarjeta Crédito Visa', dia: 15 },
+  { nombre: 'Agua de Tocaima', dia: 15 },
+  { nombre: 'Pago Mi Planilla', dia: 20 },
+];
 const $ = id => document.getElementById(id);
 
 // --- Fechas: siempre en hora local, como texto AAAA-MM-DD ---
@@ -52,22 +66,28 @@ function validar(datos) {
 }
 
 function avisar(texto) { $('aviso').textContent = texto; $('aviso').hidden = !texto; if (texto) $('aviso').scrollIntoView({ block: 'nearest' }); }
-const VACIO = { tareas: [], pagos: [] };
+// "base" en lo guardado indica que los pagos de base ya se agregaron, para que no reaparezcan al eliminarlos.
+function conBase(datos, yaAgregados) {
+  const { tareas = [], pagos = [] } = datos;
+  const cargados = pagos.some(p => PAGOS_BASE.some(b => b.nombre === p.nombre));
+  return { tareas, pagos: yaAgregados || cargados ? pagos : [...pagos, ...validarLista(PAGOS_BASE, validarPago)] };
+}
 function leer() {
   let crudo = null;
   try {
     crudo = localStorage.getItem(CLAVE);
-    return { ...VACIO, ...(crudo ? validar(JSON.parse(crudo)) : {}) };
+    const datos = crudo ? JSON.parse(crudo) : null;
+    return conBase(datos ? validar(datos) : {}, datos?.base);
   } catch {
     if (crudo) {
       try { localStorage.setItem(CLAVE + '-danado', crudo); } catch {}
       avisar('No se pudieron leer los datos guardados. Se conservó una copia de los datos en el navegador.');
     } else avisar('Este navegador no permite guardar datos. Lo que escribas se perderá al cerrar la página.');
-    return { ...VACIO };
+    return conBase({});
   }
 }
 function guardar() {
-  try { localStorage.setItem(CLAVE, JSON.stringify({ version: 1, tareas, pagos })); }
+  try { localStorage.setItem(CLAVE, JSON.stringify({ version: 1, base: true, tareas, pagos })); }
   catch { avisar('No se pudo guardar el último cambio. Guarda una copia antes de cerrar la página.'); }
 }
 
@@ -375,5 +395,6 @@ $('archivo').onchange = async e => {
   e.target.value = '';
 };
 
+guardar();
 pintar();
 }
